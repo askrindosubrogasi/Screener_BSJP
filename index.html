@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSJP Screener — Beli Sore Jual Pagi</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  /* ---------- TEMA TERANG (default) ---------- */
+  :root{
+    --bg:#f4f6fa; --panel:#ffffff; --panel2:#eef1f6; --bd:#dce2ec;
+    --tx:#101725; --mut:#5d6878; --grn:#0a8f5d; --red:#cf2434;
+    --yel:#a9770a; --acc:#1a5fd0; --pur:#6d4dea;
+    --grid:#e1e7f0; --axis:#7a8595; --btntx:#ffffff; --ring:rgba(0,0,0,.07);
+    --tint:.10; --shadow:0 1px 3px rgba(16,23,37,.07),0 8px 24px rgba(16,23,37,.05);
+    --sarup:#4a5568; --barw:#ffffff;
+  }
+  /* ---------- TEMA GELAP ---------- */
+  :root[data-theme="dark"]{
+    --bg:#0b0e13; --panel:#141922; --panel2:#1b212c; --bd:#252c3a;
+    --tx:#e6edf3; --mut:#8b95a5; --grn:#16c784; --red:#ea3943;
+    --yel:#f0b90b; --acc:#4c9aff; --pur:#a78bfa;
+    --grid:#1e2532; --axis:#6d7787; --btntx:#08111f; --ring:rgba(255,255,255,.05);
+    --tint:.14; --shadow:none;
+    --sarup:#e6edf3; --barw:#0b0e13;
+  }
+  /* mode "auto": ikut setelan sistem bila belum dipilih manual */
+  @media(prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0b0e13; --panel:#141922; --panel2:#1b212c; --bd:#252c3a;
+      --tx:#e6edf3; --mut:#8b95a5; --grn:#16c784; --red:#ea3943;
+      --yel:#f0b90b; --acc:#4c9aff; --pur:#a78bfa;
+      --grid:#1e2532; --axis:#6d7787; --btntx:#08111f; --ring:rgba(255,255,255,.05);
+      --tint:.14; --shadow:none;
+      --sarup:#e6edf3; --barw:#0b0e13;
+    }
+  }
+  :root{color-scheme:light dark}
+  body{background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:16px;max-width:1240px;margin:0 auto}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+  h1{font-size:17px;font-weight:650;letter-spacing:-.2px}
+  h1 span{color:var(--mut);font-weight:400;font-size:12px;display:block;letter-spacing:0}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+  .searchbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input,select,button{font:inherit;background:var(--panel2);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:9px 12px;outline:none}
+  input:focus,select:focus{border-color:var(--acc)}
+  #tik{width:150px;text-transform:uppercase;font-weight:650;letter-spacing:1px;font-family:ui-monospace,monospace}
+  button{cursor:pointer;background:var(--acc);border-color:var(--acc);color:var(--btntx);font-weight:650}
+  button:hover{filter:brightness(1.12)}
+  button.ghost{background:var(--panel2);color:var(--tx);border-color:var(--bd);font-weight:500}
+  .card{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));margin-bottom:12px}
+  .stat{background:var(--panel);border:1px solid var(--bd);border-radius:11px;padding:11px 13px;box-shadow:var(--shadow)}
+  .stat .k{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+  .stat .v{font-size:19px;font-weight:650;font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;line-height:1.25}
+  .stat .s{font-size:11px;color:var(--mut);margin-top:2px}
+  .up{color:var(--grn)} .dn{color:var(--red)} .fl{color:var(--mut)}
+  .verdict{border-radius:14px;padding:18px;border:1.5px solid;margin-bottom:12px}
+  .verdict.buy{background:linear-gradient(135deg,rgba(22,199,132,.14),rgba(22,199,132,.03));background:linear-gradient(135deg,color-mix(in srgb,var(--grn) calc(var(--tint)*100%),var(--panel)),var(--panel));border-color:var(--grn)}
+  .verdict.wait{background:linear-gradient(135deg,rgba(240,185,11,.13),rgba(240,185,11,.03));background:linear-gradient(135deg,color-mix(in srgb,var(--yel) calc(var(--tint)*100%),var(--panel)),var(--panel));border-color:var(--yel)}
+  .verdict.avoid{background:linear-gradient(135deg,rgba(234,57,67,.13),rgba(234,57,67,.03));background:linear-gradient(135deg,color-mix(in srgb,var(--red) calc(var(--tint)*100%),var(--panel)),var(--panel));border-color:var(--red)}
+  .vhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .dot{width:15px;height:15px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 4px var(--ring)}
+  .vtitle{font-size:21px;font-weight:750;letter-spacing:-.3px}
+  .score{margin-left:auto;font-family:ui-monospace,monospace;font-size:13px;color:var(--mut)}
+  .score b{font-size:22px;color:var(--tx)}
+  .reason{margin-top:11px;font-size:13.5px;color:var(--tx);opacity:.88;line-height:1.62}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--bd)}
+  th{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+  tr:last-child td{border-bottom:none}
+  td.num{text-align:right;font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:650}
+  .pill.ok{background:rgba(22,199,132,.16);background:color-mix(in srgb,var(--grn) 15%,transparent);color:var(--grn)}
+  .pill.no{background:rgba(234,57,67,.16);background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+  .sect{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.9px;font-weight:650;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .sect .legend{margin-left:auto;display:flex;gap:12px;font-size:10.5px;letter-spacing:0;text-transform:none;font-weight:500}
+  .lg{display:inline-flex;align-items:center;gap:5px;color:var(--mut)}
+  .lg i{width:14px;height:2.5px;border-radius:2px;display:inline-block}
+  canvas{width:100%;display:block;cursor:crosshair}
+  .plan{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .plan .box{background:var(--panel2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+  .plan .box .k{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+  .plan .box .v{font-size:17px;font-weight:700;font-family:ui-monospace,monospace;margin-top:4px}
+  .status{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:7px}
+  .led{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+  .led.live{background:var(--grn);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .err{background:rgba(234,57,67,.1);background:color-mix(in srgb,var(--red) 10%,var(--panel));border:1px solid var(--red);border-radius:10px;padding:12px;font-size:13px;color:var(--tx);margin-bottom:12px}
+  .err a{color:var(--acc)}
+  textarea{width:100%;height:90px;background:var(--panel2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);padding:9px;font-family:ui-monospace,monospace;font-size:11px;margin-top:8px}
+  details summary{cursor:pointer;color:var(--mut);font-size:12px;margin-top:8px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .chip{background:var(--panel2);border:1px solid var(--bd);border-radius:7px;padding:4px 10px;font-size:11.5px;cursor:pointer;font-family:ui-monospace,monospace;color:var(--mut)}
+  .chip:hover{border-color:var(--acc);color:var(--tx)}
+  .cfg{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+  .cfg input{width:74px;padding:5px 8px;font-size:12px;font-family:ui-monospace,monospace}
+  .hide{display:none}
+  footer{color:var(--mut);font-size:11px;text-align:center;padding:18px 0 6px;line-height:1.7}
+  .tip{position:fixed;pointer-events:none;background:var(--panel);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:11.5px;font-family:ui-monospace,monospace;z-index:99;display:none;white-space:pre;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+  /* ---- tab & panel rekomendasi ---- */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin:14px 0 12px}
+  .tab{background:none;border:none;border-bottom:2px solid transparent;border-radius:0;color:var(--mut);font-weight:600;padding:9px 15px;font-size:13.5px}
+  .tab:hover{color:var(--tx)}
+  .tab.active{color:var(--tx);border-bottom-color:var(--acc)}
+  .tab .badge{background:var(--grn);color:var(--btntx);border-radius:20px;font-size:10px;padding:1px 6px;margin-left:6px;font-weight:700}
+  .scanbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .scanbar label{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px}
+  .scanbar select,.scanbar input[type=number]{padding:7px 9px;font-size:12.5px}
+  .pbar{height:6px;background:var(--panel2);border:1px solid var(--bd);border-radius:5px;overflow:hidden;flex:1;min-width:170px}
+  .pbar i{display:block;height:100%;background:var(--acc);width:0%;transition:width .18s linear}
+  .tblwrap{overflow-x:auto;margin:0 -14px;padding:0 14px}
+  #rank{min-width:940px}
+  #rank thead th{position:sticky;top:0;background:var(--panel);z-index:2;box-shadow:0 1px 0 var(--bd)}
+  #rank tbody tr{cursor:pointer}
+  #rank tbody tr:hover{background:var(--panel2)}
+  #rank td{white-space:nowrap;vertical-align:middle}
+  #rank td.name{white-space:normal;min-width:210px}
+  .rk{font-family:ui-monospace,monospace;font-weight:700;color:var(--mut);font-size:13px}
+  .rk.top{color:var(--yel)}
+  .code{font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.5px}
+  .pt{font-size:11px;color:var(--mut);display:block;margin-top:1px}
+  .dots{display:inline-flex;gap:2.5px;margin-left:7px;vertical-align:middle}
+  .dots u{width:6px;height:6px;border-radius:2px;display:inline-block;text-decoration:none}
+  .sc{font-family:ui-monospace,monospace;font-weight:700}
+  .empty{color:var(--mut);font-size:13px;padding:22px 4px;text-align:center;line-height:1.7}
+  @media(max-width:640px){.stat .v{font-size:17px}.vtitle{font-size:18px}body{padding:11px}.tab{padding:9px 10px;font-size:12.5px}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>BSJP Screener<span>Beli Sore · Jual Pagi — analisa cepat emiten IDX</span></h1>
+  <div class="searchbar">
+    <input id="tik" placeholder="BBCA" autocomplete="off" spellcheck="false">
+    <button id="go">Analisa</button>
+    <button id="ref" class="ghost" title="Muat ulang data">⟳</button>
+    <button id="thm" class="ghost" title="Ganti tema terang/gelap">Tema: Auto</button>
+    <label class="status"><input type="checkbox" id="auto" style="width:auto;padding:0;margin-right:2px"> Auto 60s</label>
+  </div>
+</header>
+
+<div class="chips" id="chips"></div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="detail">Analisa Emiten</button>
+  <button class="tab" data-tab="scan">Rekomendasi <span id="tabBadge"></span></button>
+</div>
+
+<div id="statusline" class="status" style="margin:12px 0"><span class="led"></span><span id="stxt">Masukkan kode emiten lalu tekan Analisa.</span></div>
+
+<div id="errbox" class="err hide"></div>
+
+<div id="app" class="hide">
+
+  <div id="verdict" class="verdict"></div>
+
+  <div class="grid" id="stats"></div>
+
+  <div class="card">
+    <div class="sect">Trend 30 Hari — Harga Penutupan
+      <span class="legend"><span class="lg"><i style="background:var(--acc)"></i>Close</span></span>
+    </div>
+    <canvas id="c30" style="height:210px"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="sect">Candlestick <span id="cdlab" style="text-transform:none;letter-spacing:0;color:var(--mut);font-weight:400"></span>
+      <span class="legend">
+        <span class="lg"><i style="background:var(--acc)"></i>MA5</span>
+        <span class="lg"><i style="background:var(--yel)"></i>MA20</span>
+        <span class="lg"><i style="background:var(--pur)"></i>MA50</span>
+        <span class="lg"><i style="background:var(--grn)"></i>Supertrend</span>
+        <span class="lg"><i style="background:var(--sarup);height:6px;width:6px;border-radius:50%"></i>SAR</span>
+      </span>
+    </div>
+    <canvas id="ccd" style="height:330px"></canvas>
+    <canvas id="cvol" style="height:70px;margin-top:2px"></canvas>
+    <canvas id="cmacd" style="height:92px;margin-top:6px"></canvas>
+    <div style="font-size:10.5px;color:var(--mut);margin-top:6px">Panel bawah: Volume (vs MA20 volume) · MACD 12/26/9</div>
+  </div>
+
+  <div class="card">
+    <div class="sect">Checklist Kriteria Beli
+      <span class="legend cfg">
+        Δ min <input id="thrChg" type="number" value="10" step="0.5">%
+        · Value min <input id="thrVal" type="number" value="5" step="0.5"> M
+      </span>
+    </div>
+    <table id="crit"></table>
+  </div>
+
+  <div class="card">
+    <div class="sect">Rencana Jual Pagi (Exit Plan)</div>
+    <div class="plan" id="plan"></div>
+    <div class="reason" id="planNote"></div>
+  </div>
+
+</div>
+
+<div id="scanpane" class="hide">
+  <div class="card">
+    <div class="sect">Pemindai Rekomendasi — Beli Sore Jual Pagi</div>
+    <div class="scanbar">
+      <label>Universe
+        <select id="uni">
+          <option value="lq45">LQ45 (45 emiten) — tercepat</option>
+          <option value="idx80">IDX80 (80 emiten)</option>
+          <option value="all">Semua likuid (±120 emiten)</option>
+          <option value="custom">Daftar sendiri…</option>
+        </select>
+      </label>
+      <input id="uniCustom" class="hide" placeholder="BBCA, ANTM, GOTO, …" style="min-width:230px">
+      <label>Tampilkan <select id="topN"><option>10</option><option>20</option><option value="999">Semua</option></select></label>
+      <label>Δ min <input id="sThrChg" type="number" value="10" step="0.5" style="width:70px">%</label>
+      <label>Value min <input id="sThrVal" type="number" value="5" step="0.5" style="width:70px"> M</label>
+      <label><input type="checkbox" id="onlyPass" style="width:auto;padding:0"> hanya yang lolos kriteria inti</label>
+      <button id="scanGo">Mulai Scan</button>
+      <button id="scanStop" class="ghost hide">Hentikan</button>
+      <button id="scanCsv" class="ghost hide">Unduh CSV</button>
+    </div>
+    <div class="scanbar" id="progwrap" style="display:none">
+      <div class="pbar"><i id="pbar"></i></div>
+      <span id="ptxt" class="status" style="font-family:ui-monospace,monospace;font-size:11.5px"></span>
+    </div>
+    <div class="grid" id="scanStats" style="margin-bottom:12px"></div>
+    <div id="scanEmpty" class="empty"></div>
+    <div class="tblwrap"><table id="rank"></table></div>
+    <div id="scanNote" class="reason" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<footer>
+  Data: Yahoo Finance (delayed ±15 menit) — 9 sumber ditembak paralel, yang tercepat dipakai. Cache 45 detik, refresh bersifat inkremental.<br>
+  Value harian adalah estimasi (volume × harga tipikal).<br>
+  Alat bantu analisa teknikal — bukan rekomendasi investasi. Keputusan &amp; risiko ada pada Anda.
+</footer>
+
+<script>
+/* ==================== INDIKATOR ==================== */
+function sma(a,n){const o=Array(a.length).fill(null);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];if(i>=n-1)o[i]=s/n;}return o;}
+function ema(a,n){const k=2/(n+1);const o=[];let p=a[0];for(let i=0;i<a.length;i++){p=i===0?a[0]:a[i]*k+p*(1-k);o.push(p);}return o;}
+function macdCalc(c,f=12,s=26,g=9){const ef=ema(c,f),es=ema(c,s);const line=c.map((_,i)=>ef[i]-es[i]);const signal=ema(line,g);return{line,signal,hist:line.map((v,i)=>v-signal[i])};}
+function atr(h,l,c,n=10){const tr=[];for(let i=0;i<c.length;i++)tr.push(i===0?h[i]-l[i]:Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1])));const o=Array(c.length).fill(null);let s=0;for(let i=0;i<tr.length;i++){if(i<n){s+=tr[i];if(i===n-1)o[i]=s/n;}else o[i]=(o[i-1]*(n-1)+tr[i])/n;}return o;}
+function supertrend(h,l,c,p=10,m=3){const a=atr(h,l,c,p);const st=Array(c.length).fill(null),d=Array(c.length).fill(null);let fu=null,fl=null,dir=1;
+  for(let i=0;i<c.length;i++){if(a[i]==null)continue;const mid=(h[i]+l[i])/2,bu=mid+m*a[i],bl=mid-m*a[i];
+    if(fu===null){fu=bu;fl=bl;dir=c[i]>=mid?1:-1;}
+    else{fu=(bu<fu||c[i-1]>fu)?bu:fu;fl=(bl>fl||c[i-1]<fl)?bl:fl;
+      if(dir===1&&c[i]<fl)dir=-1;else if(dir===-1&&c[i]>fu)dir=1;}
+    st[i]=dir===1?fl:fu;d[i]=dir;}
+  return{st,dir:d};}
+function psar(h,l,step=.02,max=.2){const n=h.length,o=Array(n).fill(null);if(!n)return o;let bull=true,af=step,ep=h[0],sar=l[0];o[0]=sar;
+  for(let i=1;i<n;i++){sar=sar+af*(ep-sar);
+    if(bull){sar=Math.min(sar,l[i-1],i>1?l[i-2]:l[i-1]);
+      if(l[i]<sar){bull=false;sar=ep;ep=l[i];af=step;}else if(h[i]>ep){ep=h[i];af=Math.min(af+step,max);}}
+    else{sar=Math.max(sar,h[i-1],i>1?h[i-2]:h[i-1]);
+      if(h[i]>sar){bull=true;sar=ep;ep=h[i];af=step;}else if(l[i]<ep){ep=l[i];af=Math.min(af+step,max);}}
+    o[i]=sar;}
+  return o;}
+function tickSize(p){return p<200?1:p<500?2:p<2000?5:p<5000?10:25;}
+function roundTick(p){const t=tickSize(p);return Math.round(p/t)*t;}
+
+/* ==================== FORMAT ==================== */
+const nf=(v,d=0)=>v==null||!isFinite(v)?'—':v.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pf=v=>v==null||!isFinite(v)?'—':(v>0?'+':'')+v.toFixed(2)+'%';
+function bigRp(v){if(v==null||!isFinite(v))return '—';
+  if(v>=1e12)return 'Rp '+(v/1e12).toFixed(2)+' T';
+  if(v>=1e9)return 'Rp '+(v/1e9).toFixed(2)+' M';
+  if(v>=1e6)return 'Rp '+(v/1e6).toFixed(1)+' Jt';
+  return 'Rp '+nf(v);}
+function bigNum(v){if(v==null||!isFinite(v))return '—';
+  if(v>=1e9)return (v/1e9).toFixed(2)+' M';
+  if(v>=1e6)return (v/1e6).toFixed(2)+' Jt';
+  if(v>=1e3)return (v/1e3).toFixed(1)+' Rb';
+  return nf(v);}
+const cls=v=>v>0?'up':v<0?'dn':'fl';
+
+/* ==================== DATA FETCH — balapan paralel ====================
+   Semua endpoint ditembak BERSAMAAN; yang pertama balas dipakai, sisanya
+   dibatalkan. Latensi = proxy tercepat, bukan penjumlahan semua percobaan. */
+const EP=[
+  {n:'langsung',  b:u=>u},
+  {n:'corsproxy', b:u=>'https://corsproxy.io/?url='+encodeURIComponent(u)},
+  {n:'codetabs',  b:u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u)},
+  {n:'allorigins',b:u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)},
+  {n:'corsfix',   b:u=>'https://proxy.corsfix.com/?'+u},
+  {n:'cors.lol',  b:u=>'https://api.cors.lol/?url='+encodeURIComponent(u)},
+  {n:'workers',   b:u=>'https://test.cors.workers.dev/?'+u},
+  {n:'thingproxy',b:u=>'https://thingproxy.freeboard.io/fetch/'+u},
+  {n:'whatever',  b:u=>'https://whateverorigin.org/get?url='+encodeURIComponent(u)}
+];
+const HEALTH={};
+function yurl(sym,range){
+  return 'https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)
+    +'?range='+range+'&interval=1d&includePrePost=false&_='+Date.now();
+}
+async function raceChart(url,timeout=9000){
+  const ctl=new AbortController();
+  const t0=performance.now();
+  const tasks=EP.map(async ep=>{
+    const r=await fetch(ep.b(url),{signal:ctl.signal,cache:'no-store',referrerPolicy:'no-referrer'});
+    if(!r.ok)throw new Error(ep.n+':HTTP'+r.status);
+    let j=JSON.parse(await r.text());
+    if(j&&typeof j.contents==='string')j=JSON.parse(j.contents);
+    if(j&&j.chart&&j.chart.error)throw new Error(j.chart.error.description||'simbol tidak ditemukan');
+    if(!(j&&j.chart&&j.chart.result&&j.chart.result[0]))throw new Error(ep.n+':payload');
+    return {res:j.chart.result[0],src:ep.n,ms:Math.round(performance.now()-t0)};
+  });
+  const anyP=Promise.any(tasks); anyP.catch(()=>{});
+  let timer;
+  const to=new Promise((_,rj)=>{timer=setTimeout(()=>rj(new Error('timeout '+(timeout/1000)+'s')),timeout);});
+  try{
+    const w=await Promise.race([anyP,to]);
+    HEALTH[w.src]=(HEALTH[w.src]||0)+1;
+    return w;
+  }catch(e){
+    if(e&&e.name==='AggregateError'){
+      const msgs=[...new Set((e.errors||[]).map(x=>String(x.message||x)))];
+      const sym=msgs.find(m=>/tidak ditemukan/.test(m));
+      throw new Error(sym||'semua sumber gagal');
+    }
+    throw e;
+  }finally{clearTimeout(timer);ctl.abort();}
+}
+/* cache per-sesi + penggabungan bar baru */
+const CACHE={},PF={};
+function mergeSeries(base,fresh){
+  const idx={};base.t.forEach((t,i)=>idx[new Date(t).toDateString()]=i);
+  for(let i=0;i<fresh.c.length;i++){
+    const k=new Date(fresh.t[i]).toDateString(),j=idx[k];
+    if(j!==undefined){base.o[j]=fresh.o[i];base.h[j]=fresh.h[i];base.l[j]=fresh.l[i];base.c[j]=fresh.c[i];base.v[j]=fresh.v[i];}
+    else if(fresh.t[i]>base.t[base.t.length-1]){
+      base.t.push(fresh.t[i]);base.o.push(fresh.o[i]);base.h.push(fresh.h[i]);
+      base.l.push(fresh.l[i]);base.c.push(fresh.c[i]);base.v.push(fresh.v[i]);
+    }
+  }
+  if(fresh.meta&&fresh.meta.regularMarketPrice!=null)base.meta=fresh.meta;
+  return base;
+}
+function prefetch(sym){
+  if(CACHE[sym])return Promise.resolve();
+  if(PF[sym])return PF[sym];               // dedup: satu permintaan per emiten
+  PF[sym]=raceChart(yurl(sym,'1y'),9000)
+    .then(w=>{CACHE[sym]={d:parseSeries(w.res),at:Date.now(),src:w.src,ms:w.ms};})
+    .catch(()=>{})
+    .finally(()=>{delete PF[sym];});
+  return PF[sym];
+}
+
+/* ==================== PARSE ==================== */
+function parseSeries(res){
+  const q=res.indicators.quote[0], ts=res.timestamp||[];
+  const d={t:[],o:[],h:[],l:[],c:[],v:[]};
+  for(let i=0;i<ts.length;i++){
+    const o=q.open[i],h=q.high[i],l=q.low[i],c=q.close[i];
+    if(o==null||h==null||l==null||c==null)continue;
+    d.t.push(ts[i]*1000);d.o.push(o);d.h.push(h);d.l.push(l);d.c.push(c);d.v.push(q.volume[i]||0);
+  }
+  const m=res.meta||{};
+  // Overlay harga live dari meta ke bar terakhir bila tanggalnya sama
+  if(m.regularMarketPrice!=null&&d.c.length){
+    const n=d.c.length-1;
+    const sameDay=m.regularMarketTime&&new Date(m.regularMarketTime*1000).toDateString()===new Date(d.t[n]).toDateString();
+    if(sameDay){
+      d.c[n]=m.regularMarketPrice;
+      if(m.regularMarketDayHigh!=null)d.h[n]=Math.max(d.h[n],m.regularMarketDayHigh);
+      if(m.regularMarketDayLow!=null)d.l[n]=Math.min(d.l[n],m.regularMarketDayLow);
+      if(m.regularMarketVolume!=null)d.v[n]=Math.max(d.v[n],m.regularMarketVolume);
+    }
+  }
+  d.meta=m;
+  return d;
+}
+
+/* ==================== ANALISA ==================== */
+function analyze(d,cfg){
+  const n=d.c.length-1;
+  const c=d.c,h=d.h,l=d.l,v=d.v;
+  const last=c[n], prev=n>0?c[n-1]:last;
+  const ma5=sma(c,5),ma10=sma(c,10),ma20=sma(c,20),ma50=sma(c,50);
+  const vma20=sma(v,20);
+  const mac=macdCalc(c);
+  const stx=supertrend(h,l,c,10,3);
+  const sar=psar(h,l);
+  const at=atr(h,l,c,14);
+
+  const chg=last-prev, chgP=prev?chg/prev*100:0;
+  const typ=(h[n]+l[n]+c[n])/3;
+  const value=v[n]*typ;
+  const toHigh=last?(h[n]-last)/last*100:0;
+  const highVsPrev=prev?(h[n]-prev)/prev*100:0;
+
+  // MA buy/sell composite
+  const maSet=[ma5[n],ma10[n],ma20[n],ma50[n]].filter(x=>x!=null);
+  const aboveCnt=maSet.filter(x=>last>x).length;
+  const maSignal=aboveCnt===maSet.length?'STRONG BUY':aboveCnt>=maSet.length-1?'BUY':aboveCnt<=1?'SELL':'NEUTRAL';
+
+  // Golden cross MACD: line > signal, cross terjadi <= 5 bar terakhir
+  let crossIdx=-1;
+  for(let i=n;i>Math.max(0,n-10);i--){ if(mac.line[i]>mac.signal[i]&&mac.line[i-1]<=mac.signal[i-1]){crossIdx=i;break;} }
+  const macdGolden=mac.line[n]>mac.signal[n]&&(crossIdx>=0&&n-crossIdx<=5);
+  const macdBull=mac.line[n]>mac.signal[n];
+
+  const bullish=(ma20[n]!=null&&last>ma20[n])&&(ma5[n]!=null&&ma20[n]!=null&&ma5[n]>ma20[n])&&(ma20[n]>(ma20[n-3]??ma20[n]));
+
+  // Money flow 5 hari (info saja)
+  let mf=0; for(let i=Math.max(1,n-4);i<=n;i++){ mf+= (c[i]>c[i-1]?1:c[i]<c[i-1]?-1:0)*v[i]*((h[i]+l[i]+c[i])/3); }
+
+  const C=[
+    {k:'Harga di atas MA5',ok:ma5[n]!=null&&last>ma5[n],val:'MA5 '+nf(ma5[n],1)+' vs '+nf(last),core:true},
+    {k:'Perubahan harga > '+cfg.thrChg+'%',ok:chgP>cfg.thrChg,val:pf(chgP),core:false},
+    {k:'Value > Rp '+cfg.thrVal+' M',ok:value>cfg.thrVal*1e9,val:bigRp(value),core:true},
+    {k:'Trend bullish',ok:bullish,val:bullish?'MA5>MA20, MA20 naik':'belum bullish',core:true},
+    {k:'Volume > rata-rata 20',ok:vma20[n]!=null&&v[n]>vma20[n],val:bigNum(v[n])+' vs '+bigNum(vma20[n]),core:true},
+    {k:'MA signal = Buy',ok:maSignal==='BUY'||maSignal==='STRONG BUY',val:maSignal+' ('+aboveCnt+'/'+maSet.length+' MA)',core:true},
+    {k:'Parabolic SAR di bawah harga',ok:sar[n]!=null&&sar[n]<last,val:'SAR '+nf(sar[n],1),core:true},
+    {k:'Supertrend hijau (di bawah)',ok:stx.dir[n]===1,val:stx.dir[n]===1?'Hijau '+nf(stx.st[n],1):'Merah '+nf(stx.st[n],1),core:true},
+    {k:'MACD Golden Cross',ok:macdGolden,val:macdGolden?'Cross '+(n-crossIdx)+' bar lalu':(macdBull?'MACD>Signal (cross lama)':'Belum cross'),core:false}
+  ];
+  const score=C.filter(x=>x.ok).length;
+  const coreFail=C.filter(x=>x.core&&!x.ok);
+
+  // ==== Statistik gap pagi (untuk exit plan) ====
+  let gaps=[],hiFromClose=[],hiFromOpen=[];
+  for(let i=Math.max(1,n-39);i<=n;i++){
+    gaps.push((d.o[i]-c[i-1])/c[i-1]);
+    hiFromClose.push((h[i]-c[i-1])/c[i-1]);
+    hiFromOpen.push((h[i]-d.o[i])/d.o[i]);
+  }
+  const avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+  const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0;};
+  const gapAvg=avg(gaps), gapMed=med(gaps), gapPos=gaps.filter(x=>x>0).length/(gaps.length||1);
+  const hiAvg=avg(hiFromClose), hiMed=med(hiFromClose);
+  const atrP=at[n]?at[n]/last*100:2;
+
+  const t1=roundTick(last*(1+Math.max(gapMed,0.005)));
+  const t2=roundTick(last*(1+Math.max(hiMed,atrP/200)));
+  const t3=roundTick(last*(1+Math.max(hiAvg,atrP/100)));
+  const slBase=Math.max(stx.dir[n]===1?stx.st[n]:0,sar[n]<last?sar[n]:0,last*(1-Math.max(atrP,2.5)/100));
+  const sl=roundTick(Math.min(slBase,last*0.985));
+
+  let verdict,vclass,vtitle;
+  if(score>=7&&coreFail.length===0){verdict='buy';vtitle='DIREKOMENDASIKAN BELI';}
+  else if(score>=6&&coreFail.length<=1){verdict='wait';vtitle='LAYAK PANTAU — TUNGGU KONFIRMASI';}
+  else if(score>=4){verdict='wait';vtitle='BELUM LAYAK — SINYAL CAMPURAN';}
+  else{verdict='avoid';vtitle='HINDARI';}
+
+  return {n,last,prev,chg,chgP,high:h[n],low:l[n],vol:v[n],value,toHigh,highVsPrev,
+    ma5,ma10,ma20,ma50,vma20,mac,stx,sar,at,C,score,coreFail,maSignal,bullish,macdGolden,macdBull,
+    gapAvg,gapMed,gapPos,hiAvg,hiMed,atrP,t1,t2,t3,sl,verdict,vtitle,mf,typ};
+}
+
+/* ==================== TEMA ==================== */
+let TH={};
+function readTheme(){
+  const s=getComputedStyle(document.documentElement);
+  const g=n=>s.getPropertyValue(n).trim()||'#888';
+  TH={grn:g('--grn'),red:g('--red'),yel:g('--yel'),acc:g('--acc'),pur:g('--pur'),
+      grid:g('--grid'),axis:g('--axis'),tx:g('--tx'),btntx:g('--btntx'),sarup:g('--sarup'),bg:g('--bg')};
+}
+function rgba(hex,a){
+  let h=(hex||'').replace('#','');
+  if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+  if(h.length!==6)return hex;
+  const n=parseInt(h,16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+}
+
+/* ==================== CHART HELPERS ==================== */
+function prep(cv){
+  const dpr=window.devicePixelRatio||1;
+  const r=cv.getBoundingClientRect();
+  cv.width=Math.max(1,r.width*dpr);cv.height=Math.max(1,r.height*dpr);
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  x.clearRect(0,0,r.width,r.height);
+  return {x,w:r.width,h:r.height};
+}
+function niceGrid(x,w,h,pl,pr,pt,pb,min,max,fmt,rows=4){
+  x.strokeStyle=TH.grid;x.lineWidth=1;
+  for(let i=0;i<=rows;i++){
+    const yy=pt+(h-pt-pb)*i/rows;
+    x.beginPath();x.moveTo(pl,yy+.5);x.lineTo(w-pr,yy+.5);x.stroke();
+    const val=max-(max-min)*i/rows;
+    x.fillStyle=TH.axis;x.font='10px ui-monospace,monospace';x.textAlign='right';
+    x.fillText(fmt(val),w-pr+38,yy+3.5);
+  }
+}
+function dateLabels(x,ts,w,h,pl,pr,pb,idx0,idx1){
+  x.fillStyle=TH.axis;x.font='10px ui-monospace,monospace';x.textAlign='center';
+  const span=idx1-idx0;const step=Math.max(1,Math.round(span/6));
+  for(let i=idx0;i<=idx1;i+=step){
+    const px=pl+(w-pl-pr)*((i-idx0)/(span||1));
+    const dt=new Date(ts[i]);
+    x.fillText(dt.getDate()+'/'+(dt.getMonth()+1),px,h-pb+14);
+  }
+}
+
+/* ---- Line chart 30 hari ---- */
+function drawTrend(d){
+  const cv=document.getElementById('c30');const {x,w,h}=prep(cv);
+  const n=d.c.length;const i0=Math.max(0,n-30),i1=n-1;
+  const seg=d.c.slice(i0);const ts=d.t;
+  const pl=26,pr=46,pt=12,pb=22;
+  let min=Math.min(...seg),max=Math.max(...seg);const pad=(max-min)*.12||max*.01;min-=pad;max+=pad;
+  niceGrid(x,w,h,pl,pr,pt,pb,min,max,v=>nf(v,0));
+  const X=i=>pl+(w-pl-pr)*((i-i0)/((i1-i0)||1));
+  const Y=v=>pt+(h-pt-pb)*(1-(v-min)/((max-min)||1));
+  // area
+  const g=x.createLinearGradient(0,pt,0,h-pb);
+  const rising=seg[seg.length-1]>=seg[0];
+  g.addColorStop(0,rising?rgba(TH.grn,.28):rgba(TH.red,.26));
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  x.beginPath();x.moveTo(X(i0),Y(d.c[i0]));
+  for(let i=i0;i<=i1;i++)x.lineTo(X(i),Y(d.c[i]));
+  x.lineTo(X(i1),h-pb);x.lineTo(X(i0),h-pb);x.closePath();x.fillStyle=g;x.fill();
+  // line
+  x.beginPath();x.moveTo(X(i0),Y(d.c[i0]));
+  for(let i=i0;i<=i1;i++)x.lineTo(X(i),Y(d.c[i]));
+  x.strokeStyle=rising?TH.grn:TH.red;x.lineWidth=2;x.lineJoin='round';x.stroke();
+  // last dot
+  x.beginPath();x.arc(X(i1),Y(d.c[i1]),3.6,0,7);x.fillStyle=rising?TH.grn:TH.red;x.fill();
+  dateLabels(x,ts,w,h,pl,pr,pb,i0,i1);
+  cv._map={i0,i1,X,Y,d,type:'line',pl,pr};
+}
+
+/* ---- Candlestick ---- */
+function drawCandle(d,A,bars){
+  const cv=document.getElementById('ccd');const {x,w,h}=prep(cv);
+  const n=d.c.length;const i0=Math.max(0,n-bars),i1=n-1;
+  const pl=24,pr=46,pt=10,pb=20;
+  let min=Infinity,max=-Infinity;
+  for(let i=i0;i<=i1;i++){
+    min=Math.min(min,d.l[i],A.sar[i]??Infinity,A.stx.st[i]??Infinity,A.ma50[i]??Infinity);
+    max=Math.max(max,d.h[i],A.sar[i]??-Infinity,A.stx.st[i]??-Infinity,A.ma50[i]??-Infinity);
+  }
+  const pad=(max-min)*.06||max*.01;min-=pad;max+=pad;
+  niceGrid(x,w,h,pl,pr,pt,pb,min,max,v=>nf(v,0),5);
+  const cnt=i1-i0+1;const bw=(w-pl-pr)/cnt;
+  const X=i=>pl+bw*(i-i0)+bw/2;
+  const Y=v=>pt+(h-pt-pb)*(1-(v-min)/((max-min)||1));
+  const body=Math.max(1.6,Math.min(bw*.66,11));
+
+  // Supertrend line (segmented by dir)
+  x.lineWidth=1.8;
+  let cur=null;
+  for(let i=i0;i<=i1;i++){
+    if(A.stx.st[i]==null)continue;
+    if(cur===null||A.stx.dir[i]!==A.stx.dir[i-1]){
+      if(cur!==null)x.stroke();
+      x.beginPath();x.strokeStyle=A.stx.dir[i]===1?rgba(TH.grn,.9):rgba(TH.red,.9);
+      x.moveTo(X(i),Y(A.stx.st[i]));cur=A.stx.dir[i];
+    } else x.lineTo(X(i),Y(A.stx.st[i]));
+  }
+  if(cur!==null)x.stroke();
+
+  // MA lines
+  const drawMA=(arr,color,lw)=>{x.beginPath();let st=false;
+    for(let i=i0;i<=i1;i++){if(arr[i]==null)continue;st?x.lineTo(X(i),Y(arr[i])):(x.moveTo(X(i),Y(arr[i])),st=true);}
+    x.strokeStyle=color;x.lineWidth=lw;x.stroke();};
+  drawMA(A.ma50,rgba(TH.pur,.75),1.2);
+  drawMA(A.ma20,rgba(TH.yel,.95),1.3);
+  drawMA(A.ma5,rgba(TH.acc,.95),1.6);
+
+  // Candles
+  for(let i=i0;i<=i1;i++){
+    const up=d.c[i]>=d.o[i];
+    const col=up?TH.grn:TH.red;
+    x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1;
+    x.beginPath();x.moveTo(X(i),Y(d.h[i]));x.lineTo(X(i),Y(d.l[i]));x.stroke();
+    const y1=Y(d.o[i]),y2=Y(d.c[i]);
+    x.fillRect(X(i)-body/2,Math.min(y1,y2),body,Math.max(1,Math.abs(y2-y1)));
+  }
+  // SAR dots
+  for(let i=i0;i<=i1;i++){
+    if(A.sar[i]==null)continue;
+    x.beginPath();x.arc(X(i),Y(A.sar[i]),Math.max(1.1,Math.min(bw*.13,2.4)),0,7);
+    x.fillStyle=A.sar[i]<d.c[i]?rgba(TH.sarup,.9):rgba(TH.red,.85);x.fill();
+  }
+  // Last price line
+  x.setLineDash([3,3]);x.beginPath();x.moveTo(pl,Y(d.c[i1]));x.lineTo(w-pr,Y(d.c[i1]));
+  x.strokeStyle=rgba(TH.tx,.35);x.lineWidth=1;x.stroke();x.setLineDash([]);
+  x.fillStyle=d.c[i1]>=d.o[i1]?TH.grn:TH.red;
+  x.fillRect(w-pr+1,Y(d.c[i1])-8,44,16);
+  x.fillStyle=TH.btntx;x.font='bold 10px ui-monospace,monospace';x.textAlign='center';
+  x.fillText(nf(d.c[i1]),w-pr+23,Y(d.c[i1])+3.5);
+
+  dateLabels(x,d.t,w,h,pl,pr,pb,i0,i1);
+  cv._map={i0,i1,X,Y,d,A,type:'candle',pl,pr,bw};
+}
+
+/* ---- Volume ---- */
+function drawVol(d,A,bars){
+  const cv=document.getElementById('cvol');const {x,w,h}=prep(cv);
+  const n=d.v.length;const i0=Math.max(0,n-bars),i1=n-1;
+  const pl=24,pr=46,pt=16,pb=4;
+  let max=0;for(let i=i0;i<=i1;i++)max=Math.max(max,d.v[i],A.vma20[i]||0);
+  const cnt=i1-i0+1,bw=(w-pl-pr)/cnt;
+  const X=i=>pl+bw*(i-i0)+bw/2;
+  const Y=v=>pt+(h-pt-pb)*(1-v/(max||1));
+  const body=Math.max(1.4,Math.min(bw*.66,11));
+  for(let i=i0;i<=i1;i++){
+    const up=d.c[i]>=d.o[i];
+    const strong=A.vma20[i]!=null&&d.v[i]>A.vma20[i];
+    x.fillStyle=up?rgba(TH.grn,strong?.85:.32):rgba(TH.red,strong?.85:.32);
+    const yy=Y(d.v[i]);x.fillRect(X(i)-body/2,yy,body,h-pb-yy);
+  }
+  x.beginPath();let st=false;
+  for(let i=i0;i<=i1;i++){if(A.vma20[i]==null)continue;st?x.lineTo(X(i),Y(A.vma20[i])):(x.moveTo(X(i),Y(A.vma20[i])),st=true);}
+  x.strokeStyle=rgba(TH.yel,.9);x.lineWidth=1.2;x.stroke();
+  x.fillStyle=TH.axis;x.font='9.5px ui-monospace,monospace';x.textAlign='left';
+  x.fillText('VOL '+bigNum(d.v[i1])+'  ·  avg20 '+bigNum(A.vma20[i1]),pl,10);
+}
+
+/* ---- MACD ---- */
+function drawMacd(d,A,bars){
+  const cv=document.getElementById('cmacd');const {x,w,h}=prep(cv);
+  const n=d.c.length;const i0=Math.max(0,n-bars),i1=n-1;
+  const pl=24,pr=46,pt=14,pb=6;
+  let max=0;
+  for(let i=i0;i<=i1;i++)max=Math.max(max,Math.abs(A.mac.line[i]),Math.abs(A.mac.signal[i]),Math.abs(A.mac.hist[i]));
+  max=max||1;
+  const cnt=i1-i0+1,bw=(w-pl-pr)/cnt;
+  const X=i=>pl+bw*(i-i0)+bw/2;
+  const Y=v=>pt+(h-pt-pb)/2*(1-v/max);
+  x.strokeStyle=TH.grid;x.beginPath();x.moveTo(pl,Y(0)+.5);x.lineTo(w-pr,Y(0)+.5);x.stroke();
+  const body=Math.max(1.2,Math.min(bw*.6,9));
+  for(let i=i0;i<=i1;i++){
+    const v=A.mac.hist[i];const rising=i>0&&v>A.mac.hist[i-1];
+    x.fillStyle=v>=0?rgba(TH.grn,rising?.9:.4):rgba(TH.red,rising?.4:.9);
+    x.fillRect(X(i)-body/2,Math.min(Y(v),Y(0)),body,Math.max(1,Math.abs(Y(v)-Y(0))));
+  }
+  const ln=(arr,col)=>{x.beginPath();let st=false;
+    for(let i=i0;i<=i1;i++){st?x.lineTo(X(i),Y(arr[i])):(x.moveTo(X(i),Y(arr[i])),st=true);}
+    x.strokeStyle=col;x.lineWidth=1.3;x.stroke();};
+  ln(A.mac.line,TH.acc);ln(A.mac.signal,TH.yel);
+  x.fillStyle=TH.axis;x.font='9.5px ui-monospace,monospace';x.textAlign='left';
+  x.fillText('MACD '+A.mac.line[i1].toFixed(2)+'  ·  SIGNAL '+A.mac.signal[i1].toFixed(2),pl,10);
+}
+
+/* ==================== RENDER ==================== */
+let STATE={d:null,A:null,sym:'',bars:60};
+
+function render(){
+  readTheme();
+  const {d,A}=STATE;
+  const onDetail=!document.querySelector('.tab.active')||document.querySelector('.tab.active').dataset.tab==='detail';
+  const app=document.getElementById('app');app.classList.toggle('hide',!onDetail);
+  if(!onDetail)return;
+
+  // ---- Stats ----
+  const arahH=A.chgP;
+  document.getElementById('stats').innerHTML=[
+    ['Harga Saat Ini',`<span class="${cls(A.chg)}">${nf(A.last)}</span>`,`Close kemarin ${nf(A.prev)}`],
+    ['Selisih Poin',`<span class="${cls(A.chg)}">${A.chg>0?'+':''}${nf(A.chg)}</span>`,'vs penutupan kemarin'],
+    ['Perubahan %',`<span class="${cls(A.chgP)}">${pf(A.chgP)}</span>`,'vs penutupan kemarin'],
+    ['High Hari Ini',nf(A.high),`<span class="${cls(A.highVsPrev)}">${pf(A.highVsPrev)}</span> dari close kemarin`],
+    ['Low Hari Ini',nf(A.low),`<span class="${cls((A.low-A.prev)/A.prev*100)}">${pf((A.low-A.prev)/A.prev*100)}</span> dari close kemarin`],
+    ['Volume',bigNum(A.vol)+' <span style="font-size:11px;color:var(--mut)">lbr</span>',
+      `Avg20 ${bigNum(A.vma20[A.n])} · ${A.vma20[A.n]?((A.vol/A.vma20[A.n])*100).toFixed(0):'—'}%`],
+    ['Value (est.)',bigRp(A.value),`${A.value>5e9?'<span class="up">di atas</span>':'<span class="dn">di bawah</span>'} Rp 5 M`],
+    ['Potensi ke High',`<span class="${A.toHigh>0.4?'up':'fl'}">${pf(A.toHigh)}</span>`,`dari harga sekarang ke ${nf(A.high)}`]
+  ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  // ---- Verdict ----
+  const vb=document.getElementById('verdict');
+  vb.className='verdict '+A.verdict;
+  const dotc=A.verdict==='buy'?'var(--grn)':A.verdict==='wait'?'var(--yel)':'var(--red)';
+  const ok=A.C.filter(c=>c.ok).map(c=>c.k);
+  const no=A.C.filter(c=>!c.ok).map(c=>c.k);
+  let reason='';
+  if(A.verdict==='buy'){
+    reason=`<b style="color:var(--grn)">Alasan:</b> ${ok.join(' · ')}.<br>
+      Momentum searah: harga di atas MA5 (${nf(A.ma5[A.n],1)}), Supertrend hijau di ${nf(A.stx.st[A.n],1)}, SAR di ${nf(A.sar[A.n],1)} (di bawah harga), volume ${A.vma20[A.n]?(A.vol/A.vma20[A.n]).toFixed(1):'—'}× rata-rata 20 hari, likuiditas ${bigRp(A.value)}.
+      ${no.length?`<br><b style="color:var(--yel)">Catatan:</b> belum terpenuhi — ${no.join(' · ')}.`:''}`;
+  }else if(A.verdict==='wait'){
+    reason=`<b style="color:var(--yel)">Belum aman untuk entry.</b> Yang belum terpenuhi: <b>${no.join(' · ')}</b>.<br>
+      Yang sudah oke: ${ok.join(' · ')||'—'}. Tunggu konfirmasi ${A.coreFail.length?A.coreFail.map(c=>c.k.toLowerCase()).join(' & '):'kriteria di atas'} sebelum masuk.`;
+  }else{
+    reason=`<b style="color:var(--red)">Struktur teknikal lemah.</b> Gagal di: <b>${no.join(' · ')}</b>.
+      ${A.stx.dir[A.n]!==1?'Supertrend masih merah (resisten di '+nf(A.stx.st[A.n],1)+'). ':''}
+      ${A.sar[A.n]>A.last?'SAR di atas harga — tekanan jual masih dominan. ':''}
+      Untuk metode Beli Sore Jual Pagi, risiko gap down lebih besar daripada potensi gap up di sini.`;
+  }
+  vb.innerHTML=`<div class="vhead"><span class="dot" style="background:${dotc}"></span>
+      <span class="vtitle">${A.vtitle}</span>
+      <span class="score">Skor <b>${A.score}</b>/9</span></div>
+    <div class="reason">${reason}</div>`;
+
+  // ---- Charts ----
+  document.getElementById('cdlab').textContent='· '+STATE.bars+' bar terakhir · '+STATE.sym;
+  drawTrend(d);drawCandle(d,A,STATE.bars);drawVol(d,A,STATE.bars);drawMacd(d,A,STATE.bars);
+
+  // ---- Criteria table ----
+  document.getElementById('crit').innerHTML=
+    `<tr><th style="width:26px">#</th><th>Kriteria</th><th>Nilai</th><th style="text-align:right;width:70px">Status</th></tr>`+
+    A.C.map((c,i)=>`<tr><td class="num" style="color:var(--mut)">${i+1}</td>
+      <td>${c.k}${c.core?'':' <span style="color:var(--mut);font-size:10px">(opsional)</span>'}</td>
+      <td style="color:var(--mut);font-family:ui-monospace,monospace;font-size:12px">${c.val}</td>
+      <td style="text-align:right"><span class="pill ${c.ok?'ok':'no'}">${c.ok?'LULUS':'GAGAL'}</span></td></tr>`).join('');
+
+  // ---- Exit plan ----
+  const gp=(A.gapPos*100).toFixed(0);
+  document.getElementById('plan').innerHTML=[
+    ['Harga Beli (ref.)',nf(A.last),'sore ini 15:00–15:49'],
+    ['Target 1 — Open',nf(A.t1),`+${((A.t1/A.last-1)*100).toFixed(2)}% · gap median`],
+    ['Target 2 — Optimal',nf(A.t2),`+${((A.t2/A.last-1)*100).toFixed(2)}% · high median`],
+    ['Target 3 — Agresif',nf(A.t3),`+${((A.t3/A.last-1)*100).toFixed(2)}% · high rata-rata`],
+    ['Cut Loss',nf(A.sl),`${((A.sl/A.last-1)*100).toFixed(2)}% · SAR/Supertrend`],
+    ['Gap Pagi Positif',gp+'%','dari 40 hari terakhir']
+  ].map(([k,v,s])=>`<div class="box"><div class="k">${k}</div><div class="v">${v}</div><div class="k" style="margin-top:3px;text-transform:none;letter-spacing:0">${s}</div></div>`).join('');
+
+  const rr=((A.t2/A.last-1))/Math.abs((A.sl/A.last-1)||0.01);
+  document.getElementById('planNote').innerHTML=
+    A.verdict==='buy'
+    ? `<b>Kapan harus jual:</b> lepas <b>besok pagi</b>. Jual bertahap — 50% saat pembukaan 09:00–09:15 di area <b>${nf(A.t1)}</b>, sisanya saat menyentuh <b>${nf(A.t2)}</b>.
+       Berdasarkan 40 hari terakhir, ${gp}% pembukaan saham ini positif dengan gap median ${(A.gapMed*100).toFixed(2)}% dan high pagi median ${(A.hiMed*100).toFixed(2)}% di atas close.
+       <b>Batas waktu mutlak: 11:30 WIB</b> (akhir sesi 1) — lewat jam itu peluang jual di atas harga beli menurun tajam untuk pola BSJP.
+       Cut loss otomatis di <b>${nf(A.sl)}</b> tanpa menunggu. Risk/reward ≈ 1 : ${rr.toFixed(2)}. Volatilitas harian (ATR14) ${A.atrP.toFixed(2)}%.`
+    : `<b>Belum ada rencana entry.</b> Angka target di atas hanya simulasi bila kriteria terpenuhi. Untuk saat ini ${A.verdict==='avoid'?'lewati emiten ini':'tunggu sampai skor mencapai 7/9 dengan seluruh kriteria inti lulus'}.
+       Sebagai catatan, hanya ${gp}% pembukaan pagi saham ini positif dalam 40 hari terakhir (gap median ${(A.gapMed*100).toFixed(2)}%).`;
+}
+
+/* ==================== TOOLTIP CROSSHAIR ==================== */
+const tip=document.getElementById('tip');
+function hookTip(id){
+  const cv=document.getElementById(id);
+  cv.addEventListener('mousemove',e=>{
+    const m=cv._map;if(!m)return;
+    const r=cv.getBoundingClientRect();const px=e.clientX-r.left;
+    const cnt=m.i1-m.i0+1;
+    let i=m.i0+Math.round((px-(m.pl||8))/(((r.width-(m.pl||8)-(m.pr||46)))/(cnt-1||1)));
+    if(m.type==='candle')i=m.i0+Math.floor((px-m.pl)/m.bw);
+    i=Math.max(m.i0,Math.min(m.i1,i));
+    const d=m.d;const dt=new Date(d.t[i]);
+    const chg=i>0?((d.c[i]-d.c[i-1])/d.c[i-1]*100):0;
+    tip.textContent=`${dt.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'2-digit'})}
+O ${nf(d.o[i])}   H ${nf(d.h[i])}
+L ${nf(d.l[i])}   C ${nf(d.c[i])}
+Chg ${pf(chg)}
+Vol ${bigNum(d.v[i])}`;
+    tip.style.display='block';
+    tip.style.left=Math.min(e.clientX+14,window.innerWidth-190)+'px';
+    tip.style.top=(e.clientY+14)+'px';
+  });
+  cv.addEventListener('mouseleave',()=>tip.style.display='none');
+}
+hookTip('c30');hookTip('ccd');
+
+/* ==================== APP FLOW ==================== */
+const stxt=document.getElementById('stxt');
+const led=document.querySelector('#statusline .led');
+const errbox=document.getElementById('errbox');
+
+function jkt(){
+  const s=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jakarta',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+  const g=t=>s.find(p=>p.type===t).value;
+  return {wd:g('weekday'),hm:g('hour')+':'+g('minute'),h:+g('hour'),m:+g('minute')};
+}
+function marketOpen(){const t=jkt();
+  if(['Sat','Sun'].includes(t.wd))return false;
+  const mm=t.h*60+t.m;return mm>=9*60&&mm<=16*60+15;}
+function sessionLabel(){
+  const t=jkt();const mm=t.h*60+t.m;
+  if(['Sat','Sun'].includes(t.wd))return 'Bursa tutup (akhir pekan)';
+  if(mm<9*60)return 'Pra-pembukaan';
+  if(mm<=11*60+30)return 'Sesi 1 — zona JUAL PAGI';
+  if(mm<13*60+30)return 'Istirahat siang';
+  if(mm<15*60)return 'Sesi 2';
+  if(mm<=15*60+49)return '⚡ ZONA BELI SORE (15:00–15:49)';
+  if(mm<=16*60+15)return 'Pra-penutupan';
+  return 'Bursa tutup';
+}
+
+function cfg(){return{
+  thrChg:parseFloat(document.getElementById('thrChg').value)||10,
+  thrVal:parseFloat(document.getElementById('thrVal').value)||5
+};}
+
+function showLoaded(d,info){
+  STATE.d=d;
+  STATE.A=analyze(d,cfg());
+  render();
+  const t=jkt();
+  led.classList.add('live');
+  const nm=(d.meta.longName||d.meta.shortName||STATE.sym);
+  stxt.innerHTML=`<b>${STATE.sym}</b> — ${nm} · data ${new Date(d.t[d.c.length-1]).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}
+    · update ${new Date().toLocaleTimeString('id-ID')} · WIB ${t.hm} · <span style="color:var(--acc)">${sessionLabel()}</span>
+    <span style="color:var(--mut)">· ${info}</span>`;
+}
+
+async function run(sym,force){
+  sym=(sym||'').trim().toUpperCase();
+  if(!sym)return;
+  if(!sym.includes('.'))sym=sym+'.JK';
+  STATE.sym=sym.replace('.JK','');
+  errbox.classList.add('hide');
+  led.classList.remove('live');
+  // Bila prefetch untuk emiten ini sedang berjalan, ikut menunggu — jangan tembak ulang
+  if(!CACHE[sym]&&PF[sym]){
+    stxt.textContent='Mengambil data '+STATE.sym+'…';
+    await PF[sym];
+  }
+  const cached=CACHE[sym];
+  const age=cached?Date.now()-cached.at:1e9;
+
+  // 1. Tampilkan cache lebih dulu (instan), baru perbarui di belakang layar
+  if(cached){
+    showLoaded(cached.d,`cache ${(age/1000).toFixed(0)}s · ${cached.src} ${cached.ms}ms`);
+    if(!force&&age<45000)return;
+    stxt.innerHTML+=' <span style="color:var(--acc)">· memperbarui…</span>';
+  } else {
+    stxt.textContent='Mengambil data '+STATE.sym+'… (menembak '+EP.length+' sumber sekaligus)';
+  }
+
+  try{
+    // 2. Sudah punya riwayat → cukup tarik 1 bulan terakhir lalu gabungkan (payload jauh lebih kecil)
+    const light=!!cached;
+    const w=await raceChart(yurl(sym,light?'1mo':'1y'),light?7000:9000);
+    const fresh=parseSeries(w.res);
+    let d;
+    if(light){d=mergeSeries(cached.d,fresh);}
+    else{
+      if(fresh.c.length<60)throw new Error('data historis terlalu sedikit ('+fresh.c.length+' bar)');
+      d=fresh;
+    }
+    CACHE[sym]={d,at:Date.now(),src:w.src,ms:w.ms};
+    showLoaded(d,`${w.src} · ${w.ms} ms${light?' · inkremental':''}`);
+  }catch(e){
+    if(cached){ // gagal refresh tapi cache masih ada — jangan hapus tampilan
+      showLoaded(cached.d,`<span style="color:var(--yel)">refresh gagal (${e.message}) — menampilkan data ${(age/1000).toFixed(0)}s lalu</span>`);
+      return;
+    }
+    led.classList.remove('live');
+    stxt.textContent='Gagal memuat '+STATE.sym+'.';
+    errbox.classList.remove('hide');
+    errbox.innerHTML=`<b>Tidak bisa mengambil data (${e.message}).</b><br>
+      ${EP.length} sumber ditembak bersamaan dan tidak ada yang berhasil dalam batas waktu — biasanya karena kode emiten salah,
+      koneksi terputus, atau seluruh proxy publik sedang limit. Tekan ⟳ untuk mencoba lagi.
+      <details><summary>Cara manual: tempel data JSON</summary>
+        1. Buka <a href="https://query1.finance.yahoo.com/v8/finance/chart/${sym}?range=1y&interval=1d" target="_blank" rel="noopener">tautan Yahoo ini</a> di tab baru<br>
+        2. Salin seluruh isi halaman, tempel di bawah, lalu klik Proses.
+        <textarea id="pasteJson" placeholder='{"chart":{"result":[...]}}'></textarea>
+        <button id="pasteGo" style="margin-top:6px">Proses data</button>
+      </details>`;
+    const pg=document.getElementById('pasteGo');
+    if(pg)pg.onclick=()=>{
+      try{
+        const j=JSON.parse(document.getElementById('pasteJson').value);
+        const r=j.chart.result[0];const d=parseSeries(r);
+        CACHE[sym]={d,at:Date.now(),src:'manual',ms:0};
+        errbox.classList.add('hide');
+        showLoaded(d,'dimuat dari data manual');
+      }catch(err){alert('Data tidak valid: '+err.message);}
+    };
+  }
+}
+
+const tik=document.getElementById('tik');
+let pfT;
+document.getElementById('go').onclick=()=>{clearTimeout(pfT);run(tik.value);};
+document.getElementById('ref').onclick=()=>STATE.sym&&run(STATE.sym,true);
+tik.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(pfT);run(e.target.value);}});
+['thrChg','thrVal'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
+  if(STATE.d){STATE.A=analyze(STATE.d,cfg());render();}}));
+
+// Prefetch: begitu 4 huruf diketik, data mulai ditarik di latar belakang
+tik.addEventListener('input',e=>{
+  const s=e.target.value.trim().toUpperCase();
+  clearTimeout(pfT);
+  if(s.length>=4&&/^[A-Z]{4}$/.test(s))pfT=setTimeout(()=>prefetch(s+'.JK'),220);
+});
+
+const WATCH=['BBCA','BBRI','BMRI','TLKM','ASII','ANTM','ADRO','PTBA','GOTO','MDKA','INCO','ACES','BRPT','BUKA','ARTO'];
+const chipsEl=document.getElementById('chips');
+chipsEl.innerHTML=WATCH.map(s=>`<span class="chip" data-s="${s}">${s}</span>`).join('');
+chipsEl.addEventListener('click',e=>{
+  const s=e.target.dataset.s;if(!s)return;
+  tik.value=s;run(s);});
+// Hover = prefetch, jadi saat diklik datanya sudah siap
+chipsEl.addEventListener('mouseover',e=>{
+  const s=e.target.dataset.s;if(s)prefetch(s+'.JK');});
+
+let timer=null;
+document.getElementById('auto').addEventListener('change',e=>{
+  clearInterval(timer);
+  if(e.target.checked){timer=setInterval(()=>{if(STATE.sym&&marketOpen())run(STATE.sym,true);},60000);}
+});
+
+/* ==================== PEMINDAI REKOMENDASI ==================== */
+const LQ45=['ACES','ADRO','AKRA','AMMN','AMRT','ANTM','ARTO','ASII','BBCA','BBNI','BBRI','BBTN','BMRI','BRIS','BRPT','BUKA','CPIN','CTRA','ESSA','EXCL','GGRM','GOTO','HRUM','ICBP','INCO','INDF','INDY','INKP','INTP','ISAT','ITMG','JPFA','KLBF','MAPI','MBMA','MDKA','MEDC','MTEL','PGAS','PGEO','PTBA','SIDO','SMGR','TLKM','TOWR','TPIA','UNTR','UNVR'];
+const EXTRA80=['AALI','ADMR','ADHI','ANTM','ASSA','AUTO','AVIA','BFIN','BJBR','BJTM','BNGA','BSDE','BTPS','DOID','DSNG','ELSA','EMTK','ENRG','ERAA','HEAL','HMSP','JSMR','KIJA','LSIP','MAIN','MIKA','MNCN','MYOR','NCKL','NISP','PANI','PNLF','PTPP','PWON','RAJA','SCMA','SMRA','SRTG','SSMS','TBIG','TINS','TKIM','TOBA','WIFI','WIKA'];
+const EXTRA_ALL=['ACST','AGII','APLN','ARNA','BBHI','BBYB','BDMN','BIPI','BMTR','BOGA','BRMS','BSSR','BUMI','CARE','CLEO','CMRY','DEWA','DMAS','FILM','GJTL','GOOD','HRTA','INDS','IPCC','JARR','KAEF','KKES','LPKR','LPPF','MAPA','MARK','MDLA','MLPL','NATO','PSAB','PTRO','PYFA','RALS','SIMP','SMDR','SMIL','TAPG','TFCO','TRIS','ULTJ','WINS','WTON'];
+function uniq(a){return [...new Set(a)];}
+function universe(){
+  const m=document.getElementById('uni').value;
+  if(m==='custom')return uniq(document.getElementById('uniCustom').value.toUpperCase().split(/[^A-Z]+/).filter(x=>x.length>=3&&x.length<=5));
+  if(m==='lq45')return uniq(LQ45);
+  if(m==='idx80')return uniq([...LQ45,...EXTRA80]);
+  return uniq([...LQ45,...EXTRA80,...EXTRA_ALL]);
+}
+
+let BEST=null;                       // proxy tercepat yang terbukti, dipakai ulang saat scan
+const SCAN={running:false,abort:false,rows:[],meta:null};
+
+async function fetchOne(sym,range){
+  const url=yurl(sym,range);
+  if(BEST){
+    const ep=EP.find(e=>e.n===BEST);
+    if(ep){
+      const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),9000);
+      try{
+        const r=await fetch(ep.b(url),{signal:ctl.signal,cache:'no-store',referrerPolicy:'no-referrer'});
+        if(!r.ok)throw new Error('HTTP'+r.status);
+        let j=JSON.parse(await r.text());
+        if(j&&typeof j.contents==='string')j=JSON.parse(j.contents);
+        if(!(j&&j.chart&&j.chart.result&&j.chart.result[0]))throw new Error('payload');
+        return {res:j.chart.result[0],src:BEST};
+      }catch(e){/* jatuh ke balapan penuh */}
+      finally{clearTimeout(t);}
+    }
+  }
+  const w=await raceChart(url,10000);
+  BEST=w.src;
+  return w;
+}
+
+function rankKey(A){
+  const core=A.C.filter(c=>c.core&&c.ok).length;
+  return A.score*1e6 + core*1e4 + Math.max(-30,Math.min(A.chgP,35))*100 + Math.min(Math.log10(Math.max(A.value,1)),12);
+}
+const SHORT={buy:'BELI',wait:'PANTAU',avoid:'HINDARI'};
+
+async function runScan(){
+  if(SCAN.running)return;
+  const list=universe();
+  if(!list.length){alert('Daftar emiten kosong.');return;}
+  SCAN.running=true;SCAN.abort=false;SCAN.rows=[];
+  const gob=document.getElementById('scanGo'),stopb=document.getElementById('scanStop');
+  gob.disabled=true;gob.textContent='Memindai…';stopb.classList.remove('hide');
+  document.getElementById('scanCsv').classList.add('hide');
+  document.getElementById('progwrap').style.display='flex';
+  const t0=Date.now();
+  let done=0,ok=0,fail=0;
+  const conf=cfg();
+  const prog=(code)=>{
+    const pct=Math.round(done/list.length*100);
+    document.getElementById('pbar').style.width=pct+'%';
+    document.getElementById('ptxt').textContent=`${done}/${list.length} (${pct}%) · ${ok} berhasil · ${fail} gagal · terakhir: ${code} · ${((Date.now()-t0)/1000).toFixed(0)}s`;
+  };
+  prog('—');
+
+  let idx=0;
+  async function processOne(code){
+    const sym=code+'.JK';
+    try{
+      let d;
+      const c=CACHE[sym];
+      if(c&&Date.now()-c.at<300000){d=c.d;}
+      else{
+        const w=await fetchOne(sym,'6mo');
+        d=parseSeries(w.res);
+        if(d.c.length>=55)CACHE[sym]={d,at:Date.now(),src:w.src,ms:0};
+      }
+      if(d.c.length<55)throw new Error('data pendek');
+      const A=analyze(d,conf);
+      SCAN.rows.push({code,name:(d.meta&&(d.meta.longName||d.meta.shortName))||code,d,A,key:rankKey(A)});
+      ok++;
+    }catch(e){fail++;}
+    done++;prog(code);
+  }
+  // Pemanasan: satu emiten dulu untuk menentukan proxy tercepat, baru sisanya diparalelkan.
+  // Tanpa ini, 5 pekerja serentak akan membalapkan 9 proxy sekaligus dan memicu limit.
+  if(!BEST&&list.length&&!SCAN.abort)await processOne(list[idx++]);
+  async function worker(){ while(idx<list.length&&!SCAN.abort) await processOne(list[idx++]); }
+  const CONC=5;
+  await Promise.all(Array.from({length:Math.min(CONC,Math.max(1,list.length-idx))},worker));
+
+  SCAN.rows.sort((a,b)=>b.key-a.key);
+  SCAN.meta={scanned:list.length,ok,fail,secs:(Date.now()-t0)/1000,at:new Date(),aborted:SCAN.abort,src:BEST};
+  SCAN.running=false;
+  gob.disabled=false;gob.textContent='Scan Ulang';stopb.classList.add('hide');
+  document.getElementById('scanCsv').classList.remove('hide');
+  renderScan();
+}
+
+function recomputeScan(){
+  if(!SCAN.rows.length||SCAN.running)return;
+  const conf=cfg();
+  SCAN.rows.forEach(r=>{r.A=analyze(r.d,conf);r.key=rankKey(r.A);});
+  SCAN.rows.sort((a,b)=>b.key-a.key);
+  renderScan();
+}
+
+function renderScan(){
+  const rows=SCAN.rows,m=SCAN.meta;
+  const N=parseInt(document.getElementById('topN').value)||10;
+  const only=document.getElementById('onlyPass').checked;
+  let view=rows.filter(r=>!only||(r.A.coreFail.length===0));
+  const buy=rows.filter(r=>r.A.verdict==='buy').length;
+  const wait=rows.filter(r=>r.A.verdict==='wait').length;
+  view=view.slice(0,N);
+
+  document.getElementById('tabBadge').innerHTML=buy?`<span class="badge">${buy}</span>`:'';
+
+  if(m){
+    document.getElementById('scanStats').innerHTML=[
+      ['Emiten Dipindai',`${m.ok}<span style="font-size:12px;color:var(--mut)">/${m.scanned}</span>`,`${m.fail} gagal diambil`],
+      ['Lolos "BELI"',`<span class="${buy?'up':'fl'}">${buy}</span>`,'skor ≥7/9 &amp; kriteria inti lulus'],
+      ['Layak Pantau',`<span style="color:var(--yel)">${wait}</span>`,'menunggu konfirmasi'],
+      ['Durasi Scan',m.secs.toFixed(1)+'s',`sumber: ${m.src||'—'}${m.aborted?' · dihentikan':''}`],
+      ['Waktu Pindai',m.at.toLocaleTimeString('id-ID'),'WIB '+jkt().hm+' · '+sessionLabel()]
+    ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+  }
+
+  const tbl=document.getElementById('rank');
+  const emptyEl=document.getElementById('scanEmpty');
+  if(!view.length){
+    tbl.innerHTML='';
+    document.getElementById('scanNote').innerHTML='';
+    emptyEl.style.display='';
+    emptyEl.innerHTML=!m
+      ? 'Belum ada hasil — pilih universe lalu tekan <b>Mulai Scan</b>.<br>Setiap emiten dinilai dengan 9 kriteria yang sama seperti di tab Analisa, lalu diperingkat dari skor tertinggi.'
+      : (rows.length?'Tidak ada emiten yang lolos filter <b>"hanya yang lolos kriteria inti"</b>. Hilangkan centangnya untuk melihat kandidat terbaik.'
+                    :'Tidak ada emiten yang berhasil dianalisa — proxy mungkin sedang limit. Coba universe lebih kecil atau ulangi beberapa saat lagi.');
+    return;
+  }
+  emptyEl.style.display='none';
+  const head=`<thead><tr>
+    <th style="width:34px">#</th><th>Kode Emiten (Nama PT)</th><th style="text-align:right">Harga Saat Ini</th>
+    <th>Skor</th><th>Status Rekomendasi</th>
+    <th style="text-align:right">Δ Hari Ini</th><th style="text-align:right">Value</th><th style="text-align:right">Vol/Avg20</th>
+    <th style="text-align:right">Target Jual</th><th style="text-align:right">Cut Loss</th><th>Catatan</th></tr></thead>`;
+  tbl.innerHTML=head+'<tbody>'+view.map((r,i)=>{
+    const A=r.A;
+    const dots=A.C.map(c=>`<u style="background:${c.ok?'var(--grn)':'var(--red)'};opacity:${c.ok?1:.45}" title="${c.k}: ${c.ok?'LULUS':'GAGAL'} — ${String(c.val).replace(/"/g,'')}"></u>`).join('');
+    const cls2=A.verdict==='buy'?'ok':'no';
+    const stat=A.verdict==='buy'?`<span class="pill ok">● BELI</span>`
+      :A.verdict==='wait'?`<span class="pill" style="background:color-mix(in srgb,var(--yel) 15%,transparent);color:var(--yel)">● PANTAU</span>`
+      :`<span class="pill no">● HINDARI</span>`;
+    const note=A.coreFail.length?('belum: '+A.coreFail.slice(0,2).map(c=>c.k.replace(/^Harga di atas /,'>').replace(/ di bawah harga/,'').toLowerCase()).join(', '))
+      :(A.verdict==='buy'?'semua kriteria inti lulus':'kriteria inti lulus, skor kurang');
+    return `<tr data-code="${r.code}">
+      <td class="rk ${i<3?'top':''}">${i+1}</td>
+      <td class="name"><span class="code">${r.code}</span><span class="pt">${r.name}</span></td>
+      <td class="num" style="font-weight:700">${nf(A.last)}</td>
+      <td><span class="sc" style="color:${A.verdict==='buy'?'var(--grn)':A.verdict==='wait'?'var(--yel)':'var(--mut)'}">${A.score}/9</span><span class="dots">${dots}</span></td>
+      <td>${stat}</td>
+      <td class="num ${cls(A.chgP)}">${pf(A.chgP)}<span class="pt" style="text-align:right">${A.chg>0?'+':''}${nf(A.chg)} poin</span></td>
+      <td class="num" style="color:${A.value>cfg().thrVal*1e9?'var(--tx)':'var(--mut)'}">${bigRp(A.value)}</td>
+      <td class="num">${A.vma20[A.n]?(A.vol/A.vma20[A.n]).toFixed(2)+'×':'—'}</td>
+      <td class="num up">${nf(A.t2)}<span class="pt" style="text-align:right">+${((A.t2/A.last-1)*100).toFixed(2)}%</span></td>
+      <td class="num dn">${nf(A.sl)}<span class="pt" style="text-align:right">${((A.sl/A.last-1)*100).toFixed(2)}%</span></td>
+      <td style="color:var(--mut);font-size:12px;white-space:normal;max-width:210px">${note}</td>
+    </tr>`;}).join('')+'</tbody>';
+
+  const top=view[0];
+  document.getElementById('scanNote').innerHTML= buy
+    ? `<b style="color:var(--grn)">${buy} emiten memenuhi kriteria beli.</b> Peringkat 1 adalah <b>${top.code}</b> (${top.name}) dengan skor ${top.A.score}/9 — beli di zona 15:00–15:49 sore ini di sekitar ${nf(top.A.last)}, target jual besok pagi ${nf(top.A.t1)}–${nf(top.A.t2)}, cut loss ${nf(top.A.sl)}, batas waktu jual 11:30 WIB.
+       Urutan memakai skor lebih dulu, lalu jumlah kriteria inti yang lulus, lalu kekuatan kenaikan hari ini dan likuiditas. Klik baris mana pun untuk membuka analisa lengkap beserta grafiknya.`
+    : `<b style="color:var(--yel)">Tidak ada emiten yang lolos penuh saat ini.</b> Tabel menampilkan kandidat terbaik berdasarkan skor. Ini normal — kriteria "perubahan harga > ${cfg().thrChg}%" hanya terpenuhi saat ada emiten yang bergerak sangat kencang. Turunkan Δ min ke 3–5% untuk melihat kandidat momentum yang lebih realistis, lalu tekan Scan Ulang.
+       Klik baris mana pun untuk membuka analisa lengkap beserta grafiknya.`;
+}
+
+function scanCsv(){
+  const rows=SCAN.rows;
+  if(!rows.length)return;
+  const head=['Peringkat','Kode','Nama PT','Harga','Skor','Status','Perubahan %','Selisih Poin','High','Low','Volume','Value','Vol/Avg20','Target1','Target2','CutLoss','KriteriaGagal'];
+  const lines=[head.join(';')].concat(rows.map((r,i)=>{
+    const A=r.A;
+    return [i+1,r.code,'"'+r.name.replace(/"/g,'')+'"',A.last.toFixed(0),A.score+'/9',SHORT[A.verdict],
+      A.chgP.toFixed(2),A.chg.toFixed(0),A.high.toFixed(0),A.low.toFixed(0),A.vol,Math.round(A.value),
+      A.vma20[A.n]?(A.vol/A.vma20[A.n]).toFixed(2):'',A.t1,A.t2,A.sl,
+      '"'+A.C.filter(c=>!c.ok).map(c=>c.k).join(', ')+'"'].join(';');
+  }));
+  const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='BSJP-rekomendasi-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+
+/* --- kabel UI pemindai --- */
+document.getElementById('uni').addEventListener('change',e=>{
+  document.getElementById('uniCustom').classList.toggle('hide',e.target.value!=='custom');});
+document.getElementById('scanGo').onclick=runScan;
+document.getElementById('scanStop').onclick=()=>{SCAN.abort=true;};
+document.getElementById('scanCsv').onclick=scanCsv;
+['topN','onlyPass'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{if(SCAN.meta)renderScan();}));
+// ambang di panel scan tersinkron dengan checklist di tab analisa
+const syncPairs=[['sThrChg','thrChg'],['sThrVal','thrVal']];
+syncPairs.forEach(([a,b])=>{
+  document.getElementById(a).addEventListener('change',()=>{
+    document.getElementById(b).value=document.getElementById(a).value;
+    if(STATE.d){STATE.A=analyze(STATE.d,cfg());render();}
+    recomputeScan();});
+  document.getElementById(b).addEventListener('change',()=>{
+    document.getElementById(a).value=document.getElementById(b).value;
+    recomputeScan();});
+});
+document.getElementById('rank').addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-code]');if(!tr)return;
+  showTab('detail');document.getElementById('tik').value=tr.dataset.code;run(tr.dataset.code);
+  window.scrollTo({top:0,behavior:'smooth'});});
+
+/* --- tab --- */
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  const det=name==='detail';
+  document.getElementById('scanpane').classList.toggle('hide',det);
+  document.getElementById('chips').style.display=det?'':'none';
+  document.getElementById('statusline').style.display=det?'':'none';
+  document.getElementById('errbox').style.display=det?'':'none';
+  document.getElementById('app').classList.toggle('hide',!det||!STATE.A);
+  if(det&&STATE.A)render();
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showTab(t.dataset.tab));
+renderScan();
+
+/* ==================== TEMA: auto / terang / gelap ==================== */
+const THEMES=['auto','light','dark'];
+const THLABEL={auto:'Tema: Auto',light:'Tema: Terang',dark:'Tema: Gelap'};
+let themeIdx=0;
+try{const sv=localStorage.getItem('bsjp-theme');if(sv&&THEMES.includes(sv))themeIdx=THEMES.indexOf(sv);}catch(e){}
+function applyTheme(){
+  const m=THEMES[themeIdx];
+  if(m==='auto')document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme',m);
+  const b=document.getElementById('thm');
+  b.textContent=THLABEL[m];
+  b.title='Tema: '+m+' — klik untuk ganti';
+  try{localStorage.setItem('bsjp-theme',m);}catch(e){}
+  readTheme();
+  if(STATE.A)render();
+}
+document.getElementById('thm').onclick=()=>{themeIdx=(themeIdx+1)%THEMES.length;applyTheme();};
+try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{
+  if(THEMES[themeIdx]==='auto'){readTheme();if(STATE.A)render();}});}catch(e){}
+applyTheme();
+
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(STATE.A)render();},180);});
+document.getElementById('tik').focus();
+</script>
+</body>
+</html>
