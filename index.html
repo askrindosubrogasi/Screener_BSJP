@@ -219,6 +219,22 @@
       <button id="scanStop" class="ghost hide">Hentikan</button>
       <button id="scanCsv" class="ghost hide">Unduh CSV</button>
     </div>
+    <div class="scanbar" style="border-top:1px dashed var(--bd);padding-top:11px">
+      <label style="font-weight:600;color:var(--tx)">Filter harga
+        <select id="prPreset">
+          <option value="">Semua harga</option>
+          <option value="0-200">Di bawah Rp 200 &mdash; saham receh</option>
+          <option value="200-1000">Rp 200 &ndash; 1.000</option>
+          <option value="1000-5000">Rp 1.000 &ndash; 5.000</option>
+          <option value="5000-">Di atas Rp 5.000</option>
+          <option value="custom">Kustom&hellip;</option>
+        </select>
+      </label>
+      <label>Min Rp <input id="prMin" type="number" min="0" step="1" placeholder="0" style="width:98px"></label>
+      <label>Maks Rp <input id="prMax" type="number" min="0" step="1" placeholder="tanpa batas" style="width:112px"></label>
+      <button id="prReset" class="ghost" style="padding:7px 11px;font-size:12px">Reset</button>
+      <span id="prInfo" style="font-size:11.5px;color:var(--mut)"></span>
+    </div>
     <div class="scanbar" id="progwrap" style="display:none">
       <div class="pbar"><i id="pbar"></i></div>
       <span id="ptxt" class="status" style="font-family:ui-monospace,monospace;font-size:11.5px"></span>
@@ -985,6 +1001,28 @@ async function runScan(){
   renderScan();
 }
 
+/* --- filter rentang harga --- */
+function priceRange(){
+  const a=parseFloat(document.getElementById('prMin').value);
+  const b=parseFloat(document.getElementById('prMax').value);
+  let min=(isFinite(a)&&a>0)?a:0, max=(isFinite(b)&&b>0)?b:Infinity;
+  if(min>max){const t=min;min=max;max=t;}
+  return {min,max};
+}
+function rangeLabel(){
+  const {min,max}=priceRange();
+  if(!min&&max===Infinity)return 'semua harga';
+  if(max===Infinity)return 'Rp '+nf(min)+' ke atas';
+  if(!min)return 'sampai Rp '+nf(max);
+  return 'Rp '+nf(min)+' – '+nf(max);
+}
+function inRange(A){const r=priceRange();return A.last>=r.min&&A.last<=r.max;}
+function rowsInPrice(){return SCAN.rows.filter(r=>inRange(r.A));}
+function filteredRows(){
+  const only=document.getElementById('onlyPass').checked;
+  return rowsInPrice().filter(r=>!only||r.A.coreFail.length===0);
+}
+
 function recomputeScan(){
   if(!SCAN.rows.length||SCAN.running)return;
   const conf=cfg();
@@ -996,17 +1034,24 @@ function recomputeScan(){
 function renderScan(){
   const rows=SCAN.rows,m=SCAN.meta;
   const N=parseInt(document.getElementById('topN').value)||10;
-  const only=document.getElementById('onlyPass').checked;
-  let view=rows.filter(r=>!only||(r.A.coreFail.length===0));
-  const buy=rows.filter(r=>r.A.verdict==='buy').length;
-  const wait=rows.filter(r=>r.A.verdict==='wait').length;
-  view=view.slice(0,N);
+  const inPrice=rowsInPrice();
+  const all=filteredRows();
+  const view=all.slice(0,N);
+  const buy=inPrice.filter(r=>r.A.verdict==='buy').length;
+  const wait=inPrice.filter(r=>r.A.verdict==='wait').length;
+  const {min:pmin,max:pmax}=priceRange();
+  const filtered=!(!pmin&&pmax===Infinity);
+  document.getElementById('prInfo').innerHTML= !rows.length ? ''
+    : filtered
+      ? `<b style="color:var(--tx)">${inPrice.length}</b> dari ${rows.length} emiten masuk rentang · modal ≈ Rp ${nf(pmin*100)}${pmax===Infinity?'+':' – '+nf(pmax*100)} per lot (100 lembar)`
+      : `${rows.length} emiten, tanpa batas harga · 1 lot = 100 lembar`;
 
   document.getElementById('tabBadge').innerHTML=buy?`<span class="badge">${buy}</span>`:'';
 
   if(m){
     document.getElementById('scanStats').innerHTML=[
       ['Emiten Dipindai',`${m.ok}<span style="font-size:12px;color:var(--mut)">/${m.scanned}</span>`,`${m.fail} gagal diambil`],
+      ['Masuk Rentang Harga',`${inPrice.length}<span style="font-size:12px;color:var(--mut)">/${rows.length}</span>`,rangeLabel()],
       ['Lolos "BELI"',`<span class="${buy?'up':'fl'}">${buy}</span>`,'skor ≥7/9 &amp; kriteria inti lulus'],
       ['Layak Pantau',`<span style="color:var(--yel)">${wait}</span>`,'menunggu konfirmasi'],
       ['Durasi Scan',m.secs.toFixed(1)+'s',`sumber: ${m.src||'—'}${m.aborted?' · dihentikan':''}`],
@@ -1022,8 +1067,9 @@ function renderScan(){
     emptyEl.style.display='';
     emptyEl.innerHTML=!m
       ? 'Belum ada hasil — pilih universe lalu tekan <b>Mulai Scan</b>.<br>Setiap emiten dinilai dengan 9 kriteria yang sama seperti di tab Analisa, lalu diperingkat dari skor tertinggi.'
-      : (rows.length?'Tidak ada emiten yang lolos filter <b>"hanya yang lolos kriteria inti"</b>. Hilangkan centangnya untuk melihat kandidat terbaik.'
-                    :'Tidak ada emiten yang berhasil dianalisa — proxy mungkin sedang limit. Coba universe lebih kecil atau ulangi beberapa saat lagi.');
+      : (!rows.length ? 'Tidak ada emiten yang berhasil dianalisa — proxy mungkin sedang limit. Coba universe lebih kecil atau ulangi beberapa saat lagi.'
+        : !inPrice.length ? `Tidak ada emiten pada rentang harga <b>${rangeLabel()}</b>. Dari ${rows.length} emiten yang dipindai, harga terendah ${nf(Math.min(...rows.map(r=>r.A.last)))} dan tertinggi ${nf(Math.max(...rows.map(r=>r.A.last)))}. Longgarkan rentangnya atau tekan Reset.`
+        : `Ada ${inPrice.length} emiten pada rentang <b>${rangeLabel()}</b>, tetapi tidak satu pun lolos filter <b>"hanya yang lolos kriteria inti"</b>. Hilangkan centangnya untuk melihat kandidat terbaik.`);
     return;
   }
   emptyEl.style.display='none';
@@ -1056,15 +1102,16 @@ function renderScan(){
     </tr>`;}).join('')+'</tbody>';
 
   const top=view[0];
-  document.getElementById('scanNote').innerHTML= buy
+  const rangeNote=filtered?` Filter harga aktif: <b>${rangeLabel()}</b> — ${rows.length-inPrice.length} emiten di luar rentang disembunyikan.<br>`:'';
+  document.getElementById('scanNote').innerHTML= rangeNote+(buy
     ? `<b style="color:var(--grn)">${buy} emiten memenuhi kriteria beli.</b> Peringkat 1 adalah <b>${top.code}</b> (${top.name}) dengan skor ${top.A.score}/9 — beli di zona 15:00–15:49 sore ini di sekitar ${nf(top.A.last)}, target jual besok pagi ${nf(top.A.t1)}–${nf(top.A.t2)}, cut loss ${nf(top.A.sl)}, batas waktu jual 11:30 WIB.
        Urutan memakai skor lebih dulu, lalu jumlah kriteria inti yang lulus, lalu kekuatan kenaikan hari ini dan likuiditas. Klik baris mana pun untuk membuka analisa lengkap beserta grafiknya.`
     : `<b style="color:var(--yel)">Tidak ada emiten yang lolos penuh saat ini.</b> Tabel menampilkan kandidat terbaik berdasarkan skor. Ini normal — kriteria "perubahan harga > ${cfg().thrChg}%" hanya terpenuhi saat ada emiten yang bergerak sangat kencang. Turunkan Δ min ke 3–5% untuk melihat kandidat momentum yang lebih realistis, lalu tekan Scan Ulang.
-       Klik baris mana pun untuk membuka analisa lengkap beserta grafiknya.`;
+       Klik baris mana pun untuk membuka analisa lengkap beserta grafiknya.`);
 }
 
 function scanCsv(){
-  const rows=SCAN.rows;
+  const rows=filteredRows();
   if(!rows.length)return;
   const head=['Peringkat','Kode','Nama PT','Harga','Skor','Status','Perubahan %','Selisih Poin','High','Low','Volume','Value','Vol/Avg20','Target1','Target2','CutLoss','KriteriaGagal'];
   const lines=[head.join(';')].concat(rows.map((r,i)=>{
@@ -1099,6 +1146,20 @@ syncPairs.forEach(([a,b])=>{
     document.getElementById(a).value=document.getElementById(b).value;
     recomputeScan();});
 });
+const prPreset=document.getElementById('prPreset'),prMin=document.getElementById('prMin'),prMax=document.getElementById('prMax');
+prPreset.addEventListener('change',()=>{
+  const v=prPreset.value;
+  if(v==='custom')return;
+  if(!v){prMin.value='';prMax.value='';}
+  else{const [a,b]=v.split('-');prMin.value=a||'';prMax.value=b||'';}
+  if(SCAN.meta)renderScan();
+});
+[prMin,prMax].forEach(el=>['change','input'].forEach(ev=>el.addEventListener(ev,()=>{
+  prPreset.value='custom';
+  clearTimeout(el._t);el._t=setTimeout(()=>{if(SCAN.meta)renderScan();},250);
+})));
+document.getElementById('prReset').onclick=()=>{prMin.value='';prMax.value='';prPreset.value='';if(SCAN.meta)renderScan();};
+
 document.getElementById('rank').addEventListener('click',e=>{
   const tr=e.target.closest('tr[data-code]');if(!tr)return;
   showTab('detail');document.getElementById('tik').value=tr.dataset.code;run(tr.dataset.code);
